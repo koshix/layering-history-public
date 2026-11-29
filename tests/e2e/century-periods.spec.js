@@ -53,16 +53,14 @@ test("11–19世紀の期間枠と開閉操作", async ({ page }) => {
     wasOpen === "true" ? "false" : "true"
   );
 
-  // 親を閉じて再び開いても子の状態を維持
-  const changedState =
-    await sixteenth.getAttribute("aria-expanded");
+  // 親を閉じると子期間枠も閉じる
 
   await parent.click();
   await expect(sixteenth).toHaveCount(0);
 
   await parent.click();
   await expect(sixteenth).toHaveAttribute(
-    "aria-expanded", changedState
+    "aria-expanded", "false"
   );
 
   // 全期間枠の一括開閉

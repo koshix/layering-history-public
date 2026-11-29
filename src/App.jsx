@@ -13,6 +13,7 @@ import {
   findThreadByKey,
 } from "./thread-model";
 import useTimelineModel from "./useTimelineModel";
+import { EARLY_HISTORY_GROUP_KEYS as earlyHistoryGroupKeys } from "./timeline-model.js";
 import usePersonalEvents from "./usePersonalEvents";
 import useEventCustomizations from "./useEventCustomizations";
 import useLifeSettings from "./useLifeSettings";
@@ -251,7 +252,7 @@ export default function App({
     setAllCats,
     importanceMin,
     setImportanceLevel,
-    closedStages,
+    closedStages: storedClosedStages,
     toggleStage,
     expandAllStages,
     collapseStages,
@@ -279,6 +280,21 @@ export default function App({
   const [searchText, setSearchText] = useState("");
   const [earlyHistoryOpen, setEarlyHistoryOpen] =
     useState(false);
+
+  // A hidden parent always has closed children, including saved settings.
+  const closedStages = useMemo(
+    () => earlyHistoryOpen
+      ? storedClosedStages
+      : new Set([...storedClosedStages, ...earlyHistoryGroupKeys]),
+    [earlyHistoryOpen, storedClosedStages]
+  );
+
+  // The parent header does not change the state of other periods.
+  // Opening this header alone must not restore previously open children.
+  const setEarlyHistoryFromHeader = (next) => {
+    collapseStages([...closedStages, ...earlyHistoryGroupKeys]);
+    setEarlyHistoryOpen(next);
+  };
   const {
     administratorDataStatus,
     authenticateAndLoadAdministratorData,
@@ -433,16 +449,8 @@ export default function App({
     showPersonal: showMe,
     searchText,
     closedStages,
+    earlyHistoryOpen,
   });
-
-  const earlyHistoryGroupKeys = new Set([
-    ...Array.from(
-      { length: 8 },
-      (_, index) => `pre-${index + 11}-century`
-    ),
-    "pre-19-first",
-    "pre-19-second",
-  ]);
 
   const earlyHistoryCount = grouped.groups
     .filter((group) =>
@@ -643,7 +651,7 @@ export default function App({
           earlyHistory={{
             count: earlyHistoryCount,
             open: earlyHistoryOpen,
-            setOpen: setEarlyHistoryOpen,
+            setOpen: setEarlyHistoryFromHeader,
             keys: earlyHistoryGroupKeys,
           }}
           toggleStage={toggleStage}

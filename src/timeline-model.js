@@ -28,6 +28,11 @@ import {
   parseSearchExpression,
 } from "./search-query.js";
 
+// The same period keys are used by the parent header and visibility model.
+export const EARLY_HISTORY_GROUP_KEYS = new Set(
+  preBirthPeriodsOf(1901).map((period) => period.key)
+);
+
 export function createTimelineSearch(searchText) {
   const text = String(searchText ?? "");
   const active = text.trim().length > 0;
@@ -345,14 +350,15 @@ export function buildTimelineVisibility({
   groups,
   searchText,
   closedStages,
+  earlyHistoryOpen = true,
 }) {
   const searchActive = searchText.trim().length > 0;
 
   const visibleGroups = groups.map((group) => ({
     ...group,
     closed:
-      !searchActive &&
-      closedStages.has(group.key),
+      (!earlyHistoryOpen && EARLY_HISTORY_GROUP_KEYS.has(group.key)) ||
+      (!searchActive && closedStages.has(group.key)),
   }));
 
   const visibleItems = visibleGroups

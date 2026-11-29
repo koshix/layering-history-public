@@ -34,3 +34,26 @@ try {
 console.log(
   `OK: ${events.length}件を検査しました`
 );
+
+
+// Public note editorial warnings
+const noteWarningPatterns = [
+  ["原台帳参照", /原台帳/],
+  ["旧版規約", /DATA-GUIDE\s*v1\./],
+  ["フィールド代入",
+    /(?:date|end_date|importance|primary|subs|wiki_query)\s*=/],
+  ["収録規則", /一人一作品|一作家一作品/],
+  ["内部編集メモ", /TODO|要照合|差し替え/],
+];
+
+for (const [label, pattern] of noteWarningPatterns) {
+  const count = events.filter(
+    event => pattern.test(event.note ?? "")
+  ).length;
+
+  if (count > 0) {
+    console.warn(
+      `WARNING: 公開note ${label}: ${count}件（要判断）`
+    );
+  }
+}

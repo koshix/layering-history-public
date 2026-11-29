@@ -6,6 +6,7 @@ import {
   buildTimelineGroups,
   buildTimelineLifeContext,
   buildTimelineVisibility,
+  EARLY_HISTORY_GROUP_KEYS,
   createTimelineSearch,
   selectPublicTimelineEvents,
 } from "../src/timeline-model.js";
@@ -816,6 +817,38 @@ assert.equal(
   ),
   true
 );
+
+// The collapsed parent excludes all ten children from counts and export,
+// even when the ordinary search rule opens period frames.
+assert.deepEqual([...EARLY_HISTORY_GROUP_KEYS], [
+  "pre-11-century", "pre-12-century", "pre-13-century",
+  "pre-14-century", "pre-15-century", "pre-16-century",
+  "pre-17-century", "pre-18-century", "pre-19-first", "pre-19-second",
+]);
+const earlyGroups = [...EARLY_HISTORY_GROUP_KEYS, "pre-20-first"].map((key) => ({
+  key,
+  items: [{ id: key, primary: "science" }],
+}));
+for (const searchText of ["", "検索中"]) {
+  const visibility = buildTimelineVisibility({
+    groups: earlyGroups,
+    searchText,
+    closedStages: new Set(),
+    earlyHistoryOpen: false,
+  });
+  assert.equal(visibility.shown, 1);
+  assert.deepEqual(visibility.visibleItems.map((event) => event.id), ["pre-20-first"]);
+  assert.ok(visibility.groups.slice(0, 10).every((group) => group.closed));
+  assert.equal(visibility.groups[10].closed, false);
+}
+const reopenedEarlyHistory = buildTimelineVisibility({
+  groups: earlyGroups,
+  searchText: "",
+  closedStages: new Set(EARLY_HISTORY_GROUP_KEYS),
+  earlyHistoryOpen: true,
+});
+assert.equal(reopenedEarlyHistory.shown, 1);
+assert.ok(reopenedEarlyHistory.groups.slice(0, 10).every((group) => group.closed));
 
 const personalVisibility =
   buildTimelineVisibility({

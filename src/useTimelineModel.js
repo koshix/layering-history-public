@@ -24,6 +24,7 @@ export default function useTimelineModel({
   showPersonal,
   searchText,
   closedStages,
+  earlyHistoryOpen = true,
 }) {
   return useMemo(() => {
     const search = createTimelineSearch(searchText);
@@ -65,6 +66,7 @@ export default function useTimelineModel({
       groups,
       searchText,
       closedStages,
+      earlyHistoryOpen,
     });
 
     const controlTargets =
@@ -110,5 +112,6 @@ export default function useTimelineModel({
     showPersonal,
     searchText,
     closedStages,
+    earlyHistoryOpen,
   ]);
 }
