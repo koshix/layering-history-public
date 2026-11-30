@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import {
   SETTINGS_STORAGE_FORMAT,
   SETTINGS_STORAGE_KEY,
@@ -53,11 +54,15 @@ test("app loads and exposes the main controls", async ({ page }) => {
     })
   ).toBeVisible();
 
-  const showAllCategories = page.getByRole("button", {
+  const showAllCategories = page.getByRole("group", {
+    name: "分野の一括表示切替",
+  }).getByRole("button", {
     name: "全て表示",
     exact: true,
   });
-  const hideAllCategories = page.getByRole("button", {
+  const hideAllCategories = page.getByRole("group", {
+    name: "分野の一括表示切替",
+  }).getByRole("button", {
     name: "全て隠す",
     exact: true,
   });
@@ -253,6 +258,11 @@ test("search can reduce the visible timeline to zero matches", async ({ page }) 
 
   const search = page.locator("#timeline-search");
   const eventRows = page.locator('li[id^="ev-"]');
+
+  await page.getByRole("button", {
+    name: "全期間枠を閉じる",
+    exact: true,
+  }).click();
 
   await page
     .getByRole("button", {
@@ -490,7 +500,7 @@ test("synthetic personal history survives reload and protected file operations",
 
   await expect(section).toContainText("このブラウザ（1件）");
 
-  // TSV保存→同じファイルを再読込。
+  // TSV保存→ブラウザ内データ消去→復元。
   const downloadPromise = page.waitForEvent("download");
   await section
     .getByRole("button", { name: "ファイルに保存", exact: true })
@@ -500,10 +510,34 @@ test("synthetic personal history survives reload and protected file operations",
   const downloadPath = await download.path();
   expect(downloadPath).not.toBeNull();
 
+  const original = await readFile(downloadPath);
+
+  page.once("dialog", (dialog) => dialog.accept());
+
+  await section.getByRole("button", {
+    name: "自分史を消去",
+    exact: true,
+  }).click();
+
+  await expect(section).toContainText("未読み込み");
+
   const fileInput = section.locator('input[type="file"]');
   await fileInput.setInputFiles(downloadPath);
 
+  await expect(section).toContainText("から 1件を読み込み");
   await expect(section).toContainText("このブラウザ（1件）");
+
+  const restoredPromise = page.waitForEvent("download");
+
+  await section.getByRole("button", {
+    name: "ファイルに保存",
+    exact: true,
+  }).click();
+
+  const restored = await restoredPromise;
+  const restoredBytes = await readFile(await restored.path());
+
+  expect(restoredBytes.equals(original)).toBe(true);
 
   // 不正TSVは既存データを壊さない。
   await fileInput.setInputFiles({
@@ -582,6 +616,21 @@ test("small and landscape viewports avoid overflow and expose keyboard focus", a
     await page.setViewportSize(viewport);
     await openApp(page);
     await expectNoPageHorizontalOverflow(page);
+
+    for (const selector of [
+      ".timeline-summary-row",
+      ".timeline-category-filter-row",
+    ]) {
+      const area = page.locator(selector);
+      await expect(area).toBeVisible();
+
+      const fits = await area.evaluate(
+        (element) =>
+          element.scrollWidth <= element.clientWidth + 1
+      );
+
+      expect(fits, selector).toBe(true);
+    }
 
     const search = page.locator("#timeline-search");
     await search.fill("AI");
@@ -699,6 +748,53 @@ test("small and landscape viewports avoid overflow and expose keyboard focus", a
       name: "Wikipediaで探す",
     }).first()
   ).toBeVisible();
+
+  await expectNoPageHorizontalOverflow(page);
+});
+
+
+test("event titles fit narrow viewports with age projection", async ({ page }) => {
+  await page.route("**/config.json", async (route) => {
+    const response = await route.fetch();
+    const config = await response.json();
+
+    await route.fulfill({
+      response,
+      json: {
+        ...config,
+        defaults: {
+          ...config.defaults,
+          birthYear: 1965,
+        },
+      },
+    });
+  });
+
+  await page.setViewportSize({
+    width: 320,
+    height: 568,
+  });
+
+  await openApp(page);
+
+  const title = page
+    .locator(".timeline-event-title")
+    .filter({ hasText: "MIT OpenCourseWare" })
+    .first();
+
+  await expect(title).toBeVisible();
+
+  const width = await title.evaluate(
+    (element) => element.clientWidth
+  );
+
+  expect(width).toBeGreaterThanOrEqual(160);
+
+  await expectNoPageHorizontalOverflow(page);
+
+  const search = page.locator("#timeline-search");
+
+  await search.fill("AI");
 
   await expectNoPageHorizontalOverflow(page);
 });

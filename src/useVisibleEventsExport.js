@@ -47,7 +47,10 @@ export default function useVisibleEventsExport({
 }) {
   const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
 
+  const [downloadStatus, setDownloadStatus] = useState("");
+
   const exportVisibleEventsTsv = (target = "auto") => {
+    setDownloadStatus("");
     const visiblePublicItems = visibleItems.filter(
       (event) => event.primary !== "me"
     );
@@ -76,10 +79,11 @@ export default function useVisibleEventsExport({
       String(now.getMonth() + 1).padStart(2, "0") +
       String(now.getDate()).padStart(2, "0");
 
-    if (
-      exportTarget === "public" &&
-      visiblePublicItems.length > 0
-    ) {
+    try {
+      if (
+        exportTarget === "public" &&
+        visiblePublicItems.length > 0
+      ) {
       const { header, rows } = buildVisiblePublicExport(
         visiblePublicItems,
         gradeLabel
@@ -90,9 +94,11 @@ export default function useVisibleEventsExport({
         header,
         rows
       );
-    }
 
-    if (
+      setDownloadStatus(
+        `共通年表 ${rows.length}件のダウンロードを開始しました。`
+      );
+    } else if (
       exportTarget === "personal" &&
       visiblePersonalItems.length > 0
     ) {
@@ -106,12 +112,26 @@ export default function useVisibleEventsExport({
         header,
         rows
       );
-    }
 
-    setDownloadMenuOpen(false);
+      setDownloadStatus(
+        `自分史 ${rows.length}件のダウンロードを開始しました。`
+      );
+    } else {
+      setDownloadStatus(
+        "ダウンロード対象の項目がありません。"
+      );
+    }
+    } catch (err) {
+      setDownloadStatus(
+        `書き出し失敗: ${err?.message || String(err)}`
+      );
+    } finally {
+      setDownloadMenuOpen(false);
+    }
   };
 
   return {
+    downloadStatus,
     downloadMenuOpen,
     exportVisibleEventsTsv,
   };

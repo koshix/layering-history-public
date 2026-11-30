@@ -14,6 +14,11 @@ test("closing the early-history parent closes its children and excludes them fro
       .map(Number).filter((year) => year >= 1001 && year <= 1900);
 
   await expect(parent).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", {
+    name: "全期間枠を閉じる",
+    exact: true,
+  }).click();
+
   await page.getByRole("button", { name: "全期間枠を開く" }).click();
   await expect(parent).toHaveAttribute("aria-expanded", "true");
   await expect.poll(async () => (await earlyYears()).length).toBeGreaterThan(0);

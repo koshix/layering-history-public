@@ -38,6 +38,7 @@ export default function TimelinePersonalEventRow({
         color={CAT.me.bg}
       />
       <span
+        className="timeline-event-title"
         style={{
           fontSize: 14,
           lineHeight: 1.55,

@@ -24,6 +24,11 @@ async function revealEvent(page, event) {
   await expect(search).toBeVisible();
 
   await page.getByRole("button", {
+    name: "全期間枠を閉じる",
+    exact: true,
+  }).click();
+
+  await page.getByRole("button", {
     name: "全期間枠を開く",
     exact: true,
   }).click();
@@ -31,7 +36,7 @@ async function revealEvent(page, event) {
   const allImportance = page.getByRole("group", {
     name: "重要度による表示",
   }).getByRole("button", {
-    name: "全て",
+    name: "全て表示",
     exact: true,
   });
 

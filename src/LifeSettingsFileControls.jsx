@@ -21,7 +21,7 @@ export default function LifeSettingsFileControls({
           marginBottom: 7,
         }}
       >
-        5. 人生設定
+        6. 人生設定
       </div>
 
       <div
@@ -32,7 +32,7 @@ export default function LifeSettingsFileControls({
           color: "#8a8f98",
         }}
       >
-        生年・出生月と、上の1〜4の設定を1つのTSVに保存します。
+        生年・出生月と、上の1〜5の設定を1つのTSVに保存します。
         別のブラウザや端末でも、このTSVを読み込むと同じ設定を再現できます。
       </div>
 

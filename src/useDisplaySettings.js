@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { defaultClosedPeriodFrames } from "./timeline-eras.js";
 
 export function normalizeSavedSubFilters(value) {
   if (!Array.isArray(value)) {
@@ -123,16 +124,18 @@ export default function useDisplaySettings({
 
   // 公開イベントの表示量。3=重要、2=標準、1=全部
   const [importanceMin, setImportanceMin] = useState(
-    saved.importanceMin ?? 2
+    saved.importanceMin ?? 1
   );
   const setImportanceLevel = (level) => {
     setImportanceMin(Number(level));
   };
 
   // 畳んでいる期間(帯)のキー。
-  // 新仕様の初回は、期間キー確定後にApp側で全期間を閉じる。
+  // 旧版からの移行時は固定期間枠の標準状態を採用する。
   const [closedStages, setClosedStages] = useState(
-    () => normalizeSavedClosedStages(saved.closed)
+    () => saved.fixedPeriodFramesInitialized === true
+      ? normalizeSavedClosedStages(saved.closed)
+      : new Set(defaultClosedPeriodFrames())
   );
   const toggleStage = (key) =>
     setClosedStages((previous) => {

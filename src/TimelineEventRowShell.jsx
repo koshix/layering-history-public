@@ -33,6 +33,7 @@ export default function TimelineEventRowShell({
     >
       {eraHeadings}
       <button
+        className="timeline-event-row"
         onClick={() => toggleEvent(id)}
         aria-expanded={isOpen}
         style={{

@@ -8,9 +8,6 @@ export default function TimelineDisplayControls({
   closedStages,
   expandAllStages,
   collapseStages,
-  earlyHistoryOpen,
-  setEarlyHistoryOpen,
-  hasEarlyHistory,
   isEventOpen,
   openOnlyEvents,
   closeAllEvents,
@@ -22,9 +19,7 @@ export default function TimelineDisplayControls({
       (key) => closedStages.has(key)
     );
 
-  const allPeriodFramesClosed =
-    allStagesClosed &&
-    (!hasEarlyHistory || !earlyHistoryOpen);
+  const allPeriodFramesClosed = allStagesClosed;
 
   const allEventsOpen =
     controlTargets.allEventIds.length > 0 &&
@@ -32,12 +27,8 @@ export default function TimelineDisplayControls({
 
   const toggleAllStages = () => {
     if (allPeriodFramesClosed) {
-      if (hasEarlyHistory) {
-        setEarlyHistoryOpen(true);
-      }
       expandAllStages();
     } else {
-      setEarlyHistoryOpen(false);
       collapseStages(controlTargets.allStageKeys);
     }
   };
@@ -108,7 +99,7 @@ export default function TimelineDisplayControls({
         <span className="timeline-control-label">重要度</span>
 
         <span className="timeline-control-segments">
-          {[3, 2, 1].map((level, index) => (
+          {[1, 2, 3].map((level, index) => (
             <span key={level} className="timeline-control-segment">
               {index > 0 && (
                 <span
@@ -126,7 +117,7 @@ export default function TimelineDisplayControls({
                   ? "重要のみ"
                   : level === 2
                     ? "標準以上"
-                    : "全て"}
+                    : "全て表示"}
               </button>
             </span>
           ))}

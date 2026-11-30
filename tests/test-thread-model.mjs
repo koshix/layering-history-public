@@ -4,8 +4,12 @@ import {
   buildConfiguredThreads,
   buildDynamicThread,
   findThreadByKey,
+  resolveThreadPrimary,
 } from "../src/thread-model.js";
 import { THREADS } from "../src/threads.js";
+import {
+  PUBLIC_EVENT_PRIMARY_CATEGORIES,
+} from "../src/event-schema.js";
 
 const events = [
   {
@@ -206,6 +210,123 @@ const events = [
       );
     }
   }
+}
+
+
+// E17: semantic primary category of fixed threads.
+{
+  assert.equal(THREADS.length, 48);
+
+  const counts = {};
+
+  for (const thread of THREADS) {
+    assert.ok(
+      PUBLIC_EVENT_PRIMARY_CATEGORIES.has(thread.primary),
+      `invalid or missing thread primary: ${thread.key}`
+    );
+
+    counts[thread.primary] =
+      (counts[thread.primary] || 0) + 1;
+  }
+
+  assert.deepEqual(counts, {
+    work: 6,
+    science: 13,
+    education: 1,
+    computer: 5,
+    culture: 6,
+    society: 17,
+  });
+
+  const expectedPrimary = {
+    "epidemics-public-health": "society",
+    "women-gender-rights": "society",
+    "food-becomes-system": "society",
+    "modern-thought-rethinks-society": "society",
+    "mind-becomes-science": "science",
+  };
+
+  for (const [key, primary] of Object.entries(expectedPrimary)) {
+    assert.equal(
+      findThreadByKey(THREADS, key)?.primary,
+      primary
+    );
+  }
+}
+
+// Explicit category overrides event frequencies.
+{
+  const members = [
+    { id: "x", primary: "work" },
+    { id: "y", primary: "work" },
+    { id: "z", primary: "science" },
+  ];
+
+  const [configured] = buildConfiguredThreads(
+    [{
+      key: "semantic-test",
+      primary: "society",
+      items: members.map(({ id }) => ({ id })),
+    }],
+    members
+  );
+
+  assert.equal(configured.primary, "society");
+  assert.equal(resolveThreadPrimary(configured), "society");
+
+  assert.equal(
+    resolveThreadPrimary({ events: members }),
+    "work"
+  );
+
+  assert.equal(
+    resolveThreadPrimary({
+      primary: "sf",
+      events: members,
+    }),
+    "work"
+  );
+
+  assert.equal(
+    resolveThreadPrimary({
+      primary: "me",
+      events: members,
+    }),
+    "work"
+  );
+}
+
+// Automatic category: tie and empty-list behavior.
+{
+  assert.equal(
+    resolveThreadPrimary({
+      events: [
+        { primary: "culture" },
+        { primary: "society" },
+      ],
+    }),
+    "culture"
+  );
+
+  assert.equal(
+    resolveThreadPrimary({
+      events: [
+        { primary: "society" },
+        { primary: "culture" },
+      ],
+    }),
+    "society"
+  );
+
+  assert.equal(
+    resolveThreadPrimary({ events: [] }),
+    "society"
+  );
+
+  assert.equal(
+    resolveThreadPrimary({ events: [{}] }),
+    "society"
+  );
 }
 
 console.log("thread model tests passed");

@@ -1,4 +1,7 @@
-import { eventYear } from "./event-schema.js";
+import {
+  eventYear,
+  PUBLIC_EVENT_PRIMARY_CATEGORIES,
+} from "./event-schema.js";
 import {
   matchesSearchExpression,
   normalizeSearchText,
@@ -50,6 +53,32 @@ const relevanceScore = (event, terms) => {
 
   return score;
 };
+
+// Fixed threads have a semantic primary category.
+// Threads without an explicit primary use event frequencies.
+export function resolveThreadPrimary(thread) {
+  if (
+    PUBLIC_EVENT_PRIMARY_CATEGORIES.has(thread.primary)
+  ) {
+    return thread.primary;
+  }
+
+  const stats = new Map();
+
+  for (const event of thread.events ?? []) {
+    const primary =
+      PUBLIC_EVENT_PRIMARY_CATEGORIES.has(event.primary)
+        ? event.primary
+        : "society";
+
+    stats.set(primary, (stats.get(primary) || 0) + 1);
+  }
+
+  // Stable sorting preserves first occurrence on ties.
+  return [...stats.entries()]
+    .sort((a, b) => b[1] - a[1])[0]?.[0]
+    || "society";
+}
 
 export function buildConfiguredThreads(threads, events) {
   const byId = new Map(events.map((event) => [event.id, event]));

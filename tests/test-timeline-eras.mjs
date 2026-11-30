@@ -6,7 +6,31 @@ import {
   preBirthPeriodsOf,
 } from "../src/timeline-eras.js";
 
-assert.equal(backgroundEraOf(1500), null);
+assert.equal(backgroundEraOf(1000), null);
+assert.equal(backgroundEraOf(1001)?.key, "regional-civilizations");
+assert.equal(backgroundEraOf(1001)?.label, "宗教・王権と地域文明の発展");
+assert.equal(backgroundEraOf(1095)?.key, "regional-civilizations");
+assert.equal(backgroundEraOf(1095)?.label, "宗教・王権と地域文明の発展");
+assert.equal(backgroundEraOf(1096)?.key, "crusades-urban-exchange");
+assert.equal(backgroundEraOf(1096)?.label, "十字軍・都市の成長と知識交流");
+assert.equal(backgroundEraOf(1205)?.key, "crusades-urban-exchange");
+assert.equal(backgroundEraOf(1205)?.label, "十字軍・都市の成長と知識交流");
+assert.equal(backgroundEraOf(1206)?.key, "mongol-eurasian-exchange");
+assert.equal(backgroundEraOf(1206)?.label, "モンゴル帝国とユーラシアの広域交流");
+assert.equal(backgroundEraOf(1346)?.key, "mongol-eurasian-exchange");
+assert.equal(backgroundEraOf(1346)?.label, "モンゴル帝国とユーラシアの広域交流");
+assert.equal(backgroundEraOf(1347)?.key, "plague-renaissance");
+assert.equal(backgroundEraOf(1347)?.label, "疫病・社会変動とルネサンス");
+assert.equal(backgroundEraOf(1452)?.key, "plague-renaissance");
+assert.equal(backgroundEraOf(1452)?.label, "疫病・社会変動とルネサンス");
+assert.equal(backgroundEraOf(1453)?.key, "printing-maritime-expansion");
+assert.equal(backgroundEraOf(1453)?.label, "印刷革命・海洋進出と世界秩序の転換");
+assert.equal(backgroundEraOf(1500)?.key, "printing-maritime-expansion");
+assert.equal(backgroundEraOf(1500)?.label, "印刷革命・海洋進出と世界秩序の転換");
+
+for (let year = 1001; year <= 1500; year += 1) {
+  assert.ok(backgroundEraOf(year), `Missing era: ${year}`);
+}
 assert.equal(
   backgroundEraOf(1501)?.key,
   "early-modern-world"

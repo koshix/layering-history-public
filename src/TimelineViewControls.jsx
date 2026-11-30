@@ -6,14 +6,12 @@ import TimelineSearchControls from "./TimelineSearchControls";
 export default function TimelineViewControls({
   timeline,
   filters,
-  earlyHistory,
   eventOpen,
   search,
   download,
   openThreadWindow,
   threadCount,
   resetTimelineFilters,
-  hasActiveDisplayFilters,
   ui,
 }) {
   const grouped = timeline;
@@ -37,11 +35,6 @@ export default function TimelineViewControls({
     collapseStages,
   } = filters;
   const {
-    open: earlyHistoryOpen,
-    setOpen: setEarlyHistoryOpen,
-    count: earlyHistoryCount,
-  } = earlyHistory;
-  const {
     isEventOpen,
     openOnlyEvents,
     closeAllEvents,
@@ -52,6 +45,7 @@ export default function TimelineViewControls({
   } = search;
   const {
     menuOpen: downloadMenuOpen,
+    status: downloadStatus,
     exportVisibleEventsTsv,
   } = download;
   const {
@@ -107,7 +101,7 @@ export default function TimelineViewControls({
               color: "#9aa0a8",
             }}
           >
-            公開{grouped.shown}件
+            絞り込み後 {grouped.filtered}件
           </span>
         </div>
 
@@ -172,7 +166,6 @@ export default function TimelineViewControls({
             type="button"
             className="timeline-reset-button"
             onClick={resetTimelineFilters}
-            disabled={!hasActiveDisplayFilters}
             style={{
               ...miniBtn,
               fontSize: 11.5,
@@ -180,10 +173,7 @@ export default function TimelineViewControls({
               border: "1px solid #9aa4b2",
               background: "#ffffff",
               color: "#4b5563",
-              opacity: hasActiveDisplayFilters ? 1 : 0.45,
-              cursor: hasActiveDisplayFilters
-                ? "pointer"
-                : "default",
+              cursor: "pointer",
             }}
           >
             条件をリセット
@@ -224,9 +214,6 @@ export default function TimelineViewControls({
           closedStages={closedStages}
           expandAllStages={expandAllStages}
           collapseStages={collapseStages}
-          earlyHistoryOpen={earlyHistoryOpen}
-          setEarlyHistoryOpen={setEarlyHistoryOpen}
-          hasEarlyHistory={earlyHistoryCount > 0}
           isEventOpen={isEventOpen}
           openOnlyEvents={openOnlyEvents}
           closeAllEvents={closeAllEvents}
@@ -284,6 +271,18 @@ export default function TimelineViewControls({
           >
             表示項目のＤＬ
           </button>
+
+          <span
+            role="status"
+            aria-live="polite"
+            style={{
+              flexBasis: "100%",
+              fontSize: 11,
+              color: "#59616c",
+            }}
+          >
+            {downloadStatus}
+          </span>
 
           {downloadMenuOpen && (
             <span

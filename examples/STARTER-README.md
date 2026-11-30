@@ -21,7 +21,7 @@
 | ファイル | 内容 | 注意 |
 |---|---|---|
 | `config.json` | サイト名、共有URL、生年・教育歴等の初期値 | 汎用設定を自分の設置先に合わせる |
-| `events.tsv` | 一般公開する歴史イベント | 編集後は13列・タブ区切りを維持する |
+| `events.tsv` | 一般公開する歴史イベント | 編集後は14列・タブ区切りを維持する |
 | `personal/personal-events.tsv` | 個人史の空テンプレート | **認証保護が完了するまで実個人史を入れない** |
 | `assets/` | ビルド済みJavaScript・CSS等 | 通常は直接変更しない |
 | `DATA-GUIDE.md` | 出来事の登録・分類・出典等の規約 | 編集時に参照する |
@@ -50,17 +50,17 @@
 
 ### `events.tsv` と分類
 
-公開年表のデータはUTF-8の**タブ区切り13列**です。ヘッダーの列順は次のとおりです。
+公開年表のデータはUTF-8の**タブ区切り14列**です。ヘッダーの列順は次のとおりです。
 
 ```text
-id	date	end_date	title	cats	primary	subs	region	importance	summary	sources	search	note
+id	date	end_date	title	cats	primary	subs	region	importance	summary	sources	search	note	wiki_query
 ```
 
 列の追加・削除や並び替えはしないでください。タブと改行を保って編集します。
 
 大分野は `society`（社会）、`science`（科学）、`education`（教育）、`computer`（情報）、`culture`（文化）、`work`（作品）の6つです。`cats` は表示に含めたい分野（複数可）、`primary` は主分野1つ、`subs` は出来事の副分類タグです。`sf` はSFを表す補助カテゴリで、`primary` には使用しません。
 
-`subs` の有効な実タグは25種類、画面上の横断フィルターは22種類です。「動乱」は `war` または `revolution`、「生活」は `life`、「意匠」は `design` または `architecture`、「映像」は `visual` または `game` に一致します。`architecture` と `game` は独立した実タグです。**`unrest` と `lifestyle` はTSVに記録するタグではありません。**
+`subs` の有効な実タグは33種類、画面上の横断フィルターは22種類です。「思想」は `thought`・`religion`、「人権」は `rights`・`labor`・`gender`、「動乱」は `war`・`revolution`、「経済」は `economy`・`colonialism`、「意匠」は `design`・`architecture`、「映像」は `visual`・`game`、「産業」は `industry`・`energy`・`transport`、「生活」は `life`・`food`・`sport` にそれぞれOR条件で一致します。`architecture` と `game` は独立した実タグです。**`unrest` と `lifestyle` はTSVに記録するタグではありません。**
 
 分類の使い分け、日付精度、重要度、出典、重複、IDの規約は同梱の `DATA-GUIDE.md` を参照してください。スターターZIPにはイベント検証コマンドは含まれないため、大量編集や厳密な形式検証には公開ソース版の `npm run build:events` を利用してください。
 
@@ -119,3 +119,19 @@ layering-history-starter/
 - 本派生版で新たに作成・改変した部分: Copyright (c) 2026 Kunio Koshigiri
 
 ソフトウェアはMIT Licenseで提供します。詳細は `LICENSE` を参照してください。原作品および第三者ソフトウェアの表示は `THIRD-PARTY-NOTICES.md` に記載しています。改変・再配布時も必要な著作権表示と許諾条件を維持してください。
+
+
+## 年表の表示と操作
+
+- 11〜19世紀、20世紀前半・後半、21世紀前半・後半、
+  22世紀〜の固定6期間枠で表示する。
+- 初期状態と条件リセット時は21世紀前半のみ展開する。
+- 重要度は全て表示・標準以上・重要のみから選択する。
+- 生年設定に応じて人生段階を重ねて表示する。
+- 成人期を任意に分割でき、0件の人生段階枠も表示する。
+- 21世紀前半では現在年の翌年以降を未到期とする。
+- 2051年以降には人生段階枠を設けない。
+- 表示件数は実際に展開されているイベント数を示す。
+- 表示項目のDLは対象件数とダウンロード開始を通知する。
+- SF限定は作品分野に適用し、他分野の設定を維持する。
+- スマートフォンでは主要操作ボタンを折り返して表示する。

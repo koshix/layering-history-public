@@ -1,8 +1,7 @@
 import {
-  eventYear,
   PUBLIC_EVENT_PRIMARY_CATEGORY_KEYS,
 } from "./event-schema.js";
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   loadAppRuntimeState,
 } from "./app-runtime.js";
@@ -13,7 +12,7 @@ import {
   findThreadByKey,
 } from "./thread-model";
 import useTimelineModel from "./useTimelineModel";
-import { EARLY_HISTORY_GROUP_KEYS as earlyHistoryGroupKeys } from "./timeline-model.js";
+import { defaultClosedPeriodFrames } from "./timeline-eras.js";
 import usePersonalEvents from "./usePersonalEvents";
 import useEventCustomizations from "./useEventCustomizations";
 import useLifeSettings from "./useLifeSettings";
@@ -252,7 +251,7 @@ export default function App({
     setAllCats,
     importanceMin,
     setImportanceLevel,
-    closedStages: storedClosedStages,
+    closedStages,
     toggleStage,
     expandAllStages,
     collapseStages,
@@ -278,23 +277,6 @@ export default function App({
   const [thread, setThread] = useState(null);
   // 年表内検索は一時的な表示条件として扱い、ブラウザ保存はしない。
   const [searchText, setSearchText] = useState("");
-  const [earlyHistoryOpen, setEarlyHistoryOpen] =
-    useState(false);
-
-  // A hidden parent always has closed children, including saved settings.
-  const closedStages = useMemo(
-    () => earlyHistoryOpen
-      ? storedClosedStages
-      : new Set([...storedClosedStages, ...earlyHistoryGroupKeys]),
-    [earlyHistoryOpen, storedClosedStages]
-  );
-
-  // The parent header does not change the state of other periods.
-  // Opening this header alone must not restore previously open children.
-  const setEarlyHistoryFromHeader = (next) => {
-    collapseStages([...closedStages, ...earlyHistoryGroupKeys]);
-    setEarlyHistoryOpen(next);
-  };
   const {
     administratorDataStatus,
     authenticateAndLoadAdministratorData,
@@ -332,6 +314,7 @@ export default function App({
         importanceMin,
         closed: [...closedStages],
         periodFramesInitialized: true,
+        fixedPeriodFramesInitialized: true,
         setupOpen,
         personalHistoryOpen,
         beginnerGuideSeen: true,
@@ -364,19 +347,19 @@ export default function App({
     setShowMe((value) => !value);
   };
 
-  const hasActiveDisplayFilters =
-    MAIN_CATS.some((key) => catOff[key] === true) ||
-    sfOnly ||
-    subFilters.length > 0 ||
-    categoryMatchMode !== "primary" ||
-    importanceMin !== 2 ||
-    searchText.trim().length > 0;
-
   const resetTimelineFilters = () => {
     setAllCats(true);
     setCategoryMatchMode("primary");
-    setImportanceLevel(2);
+    setImportanceLevel(1);
     setSearchText("");
+    setShowMe(false);
+    collapseStages(defaultClosedPeriodFrames());
+    closeAllEvents();
+  };
+
+  const changeSearchText = (value) => {
+    setSearchText(value);
+    if (value.trim()) expandAllStages();
   };
 
   // ?e=<項目ID> で共有されたリンクは、その項目を開いた状態で表示する
@@ -397,14 +380,6 @@ export default function App({
     if (!ev) return;
     const id = eventId(ev);
     openEvent(id);
-
-    const sharedEventYear = eventYear(ev);
-    if (
-      sharedEventYear >= 1001 &&
-      sharedEventYear <= 1900
-    ) {
-      setEarlyHistoryOpen(true);
-    }
 
     expandAllStages(); // 共有リンクで来たときは帯を畳んだままにしない
     const timer = setTimeout(() => {
@@ -449,73 +424,28 @@ export default function App({
     showPersonal: showMe,
     searchText,
     closedStages,
-    earlyHistoryOpen,
   });
 
-  const earlyHistoryCount = grouped.groups
-    .filter((group) =>
-      earlyHistoryGroupKeys.has(group.key)
-    )
-    .reduce(
-      (total, group) => total + group.items.length,
-      0
-    );
+  const toggleFrame = (key) => {
+    if (key === "frame-early") {
+      const next = new Set(closedStages);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
 
-  const previousStageKeysRef = useRef(null);
-
-  useEffect(() => {
-    if (!eventsReady) return;
-
-    const currentKeys =
-      grouped.controlTargets.allStageKeys;
-    const previousKeys =
-      previousStageKeysRef.current;
-
-    // 新仕様の初回だけ、期間枠はすべて閉じた状態で始める。
-    if (previousKeys === null) {
-      previousStageKeysRef.current = currentKeys;
-
-      if (
-        SAVED.periodFramesInitialized !== true &&
-        currentKeys.length > 0
-      ) {
-        collapseStages(currentKeys);
+      const frame = grouped.frames.find(
+        (item) => item.key === key
+      );
+      for (const child of frame.groups) {
+        next.add(child.key);
       }
-
-      return;
+      collapseStages([...next]);
+    } else {
+      toggleStage(key);
     }
-
-    // 全期間を閉じている最中に教育歴などで期間キーが変わった場合、
-    // 新しく生まれた期間枠にも「閉」を引き継ぐ。
-    const allPreviousStagesClosed =
-      previousKeys.length > 0 &&
-      previousKeys.every((key) =>
-        closedStages.has(key)
-      );
-
-    const hasNewOpenStage =
-      currentKeys.some(
-        (key) =>
-          !previousKeys.includes(key) &&
-          !closedStages.has(key)
-      );
-
-    previousStageKeysRef.current = currentKeys;
-
-    if (
-      allPreviousStagesClosed &&
-      hasNewOpenStage
-    ) {
-      collapseStages(currentKeys);
-    }
-  }, [
-    eventsReady,
-    grouped.controlTargets.allStageKeys,
-    closedStages,
-    collapseStages,
-  ]);
+  };
 
   const {
+    downloadStatus,
     downloadMenuOpen,
     exportVisibleEventsTsv,
   } = useVisibleEventsExport({
@@ -616,11 +546,6 @@ export default function App({
             expandAllStages,
             collapseStages,
           }}
-          earlyHistory={{
-            open: earlyHistoryOpen,
-            setOpen: setEarlyHistoryOpen,
-            count: earlyHistoryCount,
-          }}
           eventOpen={{
             isEventOpen,
             openOnlyEvents,
@@ -628,16 +553,16 @@ export default function App({
           }}
           search={{
             text: searchText,
-            setText: setSearchText,
+            setText: changeSearchText,
           }}
           download={{
             menuOpen: downloadMenuOpen,
+            status: downloadStatus,
             exportVisibleEventsTsv,
           }}
           openThreadWindow={openThreadWindow}
           threadCount={THREAD_LIST.length}
           resetTimelineFilters={resetTimelineFilters}
-          hasActiveDisplayFilters={hasActiveDisplayFilters}
           ui={{
             font,
             mono,
@@ -648,13 +573,8 @@ export default function App({
 
         <TimelineGroupList
           timeline={grouped}
-          earlyHistory={{
-            count: earlyHistoryCount,
-            open: earlyHistoryOpen,
-            setOpen: setEarlyHistoryFromHeader,
-            keys: earlyHistoryGroupKeys,
-          }}
           toggleStage={toggleStage}
+          toggleFrame={toggleFrame}
           eventOpen={{
             isEventOpen,
             toggleEvent,

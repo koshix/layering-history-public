@@ -254,3 +254,80 @@ test("unreadable saved thread queries are not overwritten", async ({ page }) => 
     data: ["将来版の保存データ"],
   });
 });
+
+
+test("configured threads display semantic primary categories", async ({ page }) => {
+  await page.goto("/?threads=1");
+
+  const labels = {
+    work: "作品",
+    science: "科学",
+    education: "教育",
+    computer: "情報",
+    culture: "文化",
+    society: "社会",
+  };
+
+  const cards = page.locator(".thread-grid > button");
+
+  await expect(cards).toHaveCount(48);
+
+  for (const [index, thread] of THREADS.entries()) {
+    const card = cards.nth(index);
+    const label = labels[thread.primary];
+
+    expect(label).toBeTruthy();
+
+    await expect(card).toContainText(thread.title);
+
+    const badge = card.locator(
+      'span[title^="主分野："]'
+    );
+
+    await expect(badge).toHaveCount(1);
+    await expect(badge).toHaveText(label);
+    await expect(badge).toHaveAttribute(
+      "title",
+      `主分野：${label}`
+    );
+  }
+
+  const expected = {
+    "epidemics-public-health": "社会",
+    "women-gender-rights": "社会",
+    "food-becomes-system": "社会",
+    "modern-thought-rethinks-society": "社会",
+    "mind-becomes-science": "科学",
+  };
+
+  for (const [key, label] of Object.entries(expected)) {
+    const index = THREADS.findIndex(
+      (thread) => thread.key === key
+    );
+
+    expect(index).toBeGreaterThanOrEqual(0);
+
+    await expect(
+      cards.nth(index).locator(
+        'span[title^="主分野："]'
+      )
+    ).toHaveText(label);
+  }
+
+  const counts = {};
+
+  for (const label of await cards.locator(
+    'span[title^="主分野："]'
+  ).allTextContents()) {
+    counts[label] = (counts[label] || 0) + 1;
+  }
+
+  expect(counts).toEqual({
+    "作品": 6,
+    "科学": 13,
+    "教育": 1,
+    "情報": 5,
+    "文化": 6,
+    "社会": 17,
+  });
+});

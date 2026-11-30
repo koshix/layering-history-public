@@ -7,6 +7,7 @@ import Icon from "./Icon";
 import { resolvePublicEventIcon } from "./event-icon.js";
 import Theater from "./Theater";
 import useDynamicThreads from "./useDynamicThreads.js";
+import { resolveThreadPrimary } from "./thread-model.js";
 
 const THREAD_COLORS = [
   ["#f7f3ee", "#ddd1c3"],
@@ -95,25 +96,11 @@ const eventSubs = (event) => {
   return [];
 };
 
-const themeVisualSummary = (events) => {
-  const primaryStats = new Map();
+const themeVisualSummary = (thread) => {
+  const events = thread.events;
   const subStats = new Map();
 
   events.forEach((event, index) => {
-    const primary =
-      event.primary && CAT[event.primary]
-        ? event.primary
-        : "society";
-
-    const primaryStat =
-      primaryStats.get(primary) || {
-        count: 0,
-        first: index,
-      };
-
-    primaryStat.count += 1;
-    primaryStats.set(primary, primaryStat);
-
     eventSubs(event).forEach((sub) => {
       const subStat =
         subStats.get(sub) || {
@@ -145,14 +132,6 @@ const themeVisualSummary = (events) => {
     });
   });
 
-  const dominantPrimary =
-    [...primaryStats.entries()]
-      .sort(
-        (a, b) =>
-          b[1].count - a[1].count ||
-          a[1].first - b[1].first
-      )[0]?.[0] || "society";
-
   const icons = [
     ...new Set(
       [...subStats.entries()]
@@ -174,7 +153,7 @@ const themeVisualSummary = (events) => {
   ].slice(0, 6);
 
   return {
-    primary: dominantPrimary,
+    primary: resolveThreadPrimary(thread),
     icons,
   };
 };
@@ -579,7 +558,7 @@ export default function ThreadWindow({
                     index % THREAD_ACCENTS.length
                   ];
                 const visual =
-                  themeVisualSummary(item.events);
+                  themeVisualSummary(item);
                 const category =
                   CAT[visual.primary] || CAT.society;
 

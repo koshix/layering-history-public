@@ -5,8 +5,8 @@ import TimelinePublicEventRow from "./TimelinePublicEventRow";
 
 export default function TimelineGroupList({
   timeline,
-  earlyHistory,
   toggleStage,
+  toggleFrame,
   eventOpen,
   personal,
   customization,
@@ -14,12 +14,6 @@ export default function TimelineGroupList({
   ui,
 }) {
   const grouped = timeline;
-  const {
-    count: earlyHistoryCount,
-    open: earlyHistoryOpen,
-    setOpen: setEarlyHistoryOpen,
-    keys: earlyHistoryGroupKeys,
-  } = earlyHistory;
   const {
     isEventOpen,
     toggleEvent,
@@ -53,94 +47,87 @@ export default function TimelineGroupList({
     ImportanceBadge,
   } = ui;
 
+  const centuryHeaderStyle = {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    flexWrap: "wrap",
+    width: "100%",
+    boxSizing: "border-box",
+    padding: "8px 12px",
+    border: "1px solid #c8dfea",
+    borderLeft: "3px solid #87b9d2",
+    borderRadius: 2,
+    background: "#edf7fc",
+    color: "#34647d",
+    cursor: "pointer",
+    textAlign: "left",
+    fontFamily: font,
+  };
+
+  const collectionHeaderStyle = {
+    ...centuryHeaderStyle,
+    border: "none",
+    borderLeft: "6px solid #8a8f98",
+    borderRadius: 8,
+    background: "#f1f2f4",
+    color: "#8a8f98",
+    padding: "8px 14px",
+    fontSize: 16,
+  };
+
   return (
     <>
-      {/* 11〜19世紀の背景史をまとめる大枠 */}
-      {earlyHistoryCount > 0 && (
-        <section style={{ marginBottom: 12 }}>
+      {grouped.frames.map((frame) => (
+        <section key={frame.key}
+          data-period-frame={frame.key}
+          style={{ marginBottom: 16 }}>
           <button
             type="button"
-            onClick={() =>
-              setEarlyHistoryOpen((open) => !open)
+            onClick={() => toggleFrame(frame.key)}
+            aria-expanded={!frame.closed}
+            style={
+              frame.key === "frame-early"
+                ? collectionHeaderStyle
+                : centuryHeaderStyle
             }
-            aria-expanded={earlyHistoryOpen}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              width: "100%",
-              boxSizing: "border-box",
-              padding: "5px 12px",
-              border: "1px solid #c8dfea",
-              borderLeft: "3px solid #87b9d2",
-              borderRadius: 2,
-              background: "#edf7fc",
-              color: "#34647d",
-              cursor: "pointer",
-              textAlign: "left",
-              fontFamily: font,
-            }}
           >
-            <strong
-              style={{
-                fontSize: 13,
-                fontWeight: 600,
-                color: "#34647d",
-              }}
-            >
-              11〜19世紀
-            </strong>
-
-            <span
-              style={{
-                fontFamily: mono,
-                fontSize: 11.5,
-                color: "#587d91",
-              }}
-            >
-              1001–1900
+            <strong style={{ fontSize: frame.key === "frame-early" ? 12 : 15 }}>{frame.label}</strong>
+            <span style={{ fontFamily: mono, fontSize: 11.5 }}>
+              {frame.from}–{Number.isFinite(frame.to) ? frame.to : ""}
             </span>
-
             <span style={{ flex: 1 }} />
-
-            <span
-              style={{
-                fontFamily: mono,
-                fontSize: 11,
-                color: "#587d91",
-              }}
-            >
-              {earlyHistoryCount}件
+            <span style={{ fontFamily: mono, fontSize: 11.5 }}>
+              {frame.count}件
             </span>
-
-            <span
-              aria-hidden="true"
-              style={{
-                fontSize: 10.5,
-                color: "#587d91",
-              }}
-            >
-              {earlyHistoryOpen ? "▼" : "▶"}
-            </span>
+            <span aria-hidden="true">{frame.closed ? "▶" : "▼"}</span>
           </button>
-        </section>
-      )}
-
-      {/* 個人史グループ */}
-      {grouped.groups.map((g) => {
-      const stageClosed = g.closed;
-      const isEarlyHistory =
-        earlyHistoryGroupKeys.has(g.key);
-
-      if (isEarlyHistory && !earlyHistoryOpen) {
-        return null;
-      }
+          {!frame.closed && (
+            <div style={{
+              marginTop: 8,
+              marginLeft: 12,
+              borderLeft: "1px solid #d7dce2",
+              paddingLeft: 8,
+            }}>
+            {frame.count === 0 && (
+              <p style={{ fontSize: 12, color: "#8a8f98" }}>
+                該当するイベントはありません
+              </p>
+            )}
+            {frame.groups.map((g) => {
+              const stageClosed = g.closed;
+              const isCentury =
+                frame.key === "frame-early" &&
+                g.key.startsWith("frame-early:pre-");
       return (
         <section key={g.key} style={{ marginBottom: 22 }}>
+          {!g.direct && (
           <button
             onClick={() => toggleStage(g.key)}
             aria-expanded={!stageClosed}
-            style={{
+            style={isCentury
+              ? { ...centuryHeaderStyle, marginBottom: 8 }
+              : {
               display: "flex", alignItems: "baseline", gap: 10, width: "100%", boxSizing: "border-box",
               borderTop: "none", borderRight: "none", borderBottom: "none",
               borderLeftWidth: 6, borderLeftStyle: "solid", borderLeftColor: g.stage.color,
@@ -149,22 +136,31 @@ export default function TimelineGroupList({
               cursor: "pointer", textAlign: "left", fontFamily: font,
             }}
           >
-            <h2 style={{ fontSize: 16, fontWeight: 800, margin: 0, color: g.stage.color }}>
+            <h2 style={{
+              fontSize: isCentury ? 15 : 14,
+              fontWeight: isCentury ? 600 : 800,
+              margin: 0,
+              color: isCentury ? "#34647d" : g.stage.color,
+            }}>
               {g.stage.label}
             </h2>
             <span style={{ fontFamily: mono, fontSize: 12, color: "#6b7280" }}>
               {g.rangeFrom != null
-                ? `${g.rangeFrom}–${g.rangeTo}`
+                ? `${g.rangeFrom}–${Number.isFinite(g.rangeTo) ? g.rangeTo : ""}`
                 : `${eventYear(g.items[0])}–${eventYear(g.items[g.items.length - 1])}`}
             </span>
             <span style={{ flex: 1 }} />
             <span style={{ fontFamily: mono, fontSize: 11.5, color: "#8a8f98" }}>
               {g.items.length}件
             </span>
-            <span style={{ fontSize: 11, color: g.stage.color }} aria-hidden="true">
+            <span style={{
+              fontSize: 11,
+              color: isCentury ? "#34647d" : g.stage.color,
+            }} aria-hidden="true">
               {stageClosed ? "▶" : "▼"}
             </span>
           </button>
+          )}
           {!stageClosed && (
           <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {g.items.map((ev, i) => {
@@ -267,7 +263,11 @@ export default function TimelineGroupList({
           )}
         </section>
       );
-      })}
+            })}
+            </div>
+          )}
+        </section>
+      ))}
     </>
   );
 }

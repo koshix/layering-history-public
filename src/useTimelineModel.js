@@ -1,11 +1,13 @@
 import { useMemo } from "react";
+import {
+  buildFixedTimelineVisibility,
+} from "./fixed-timeline-model.js";
 
 import {
   buildTimelineControlTargets,
   buildTimelineEventList,
   buildTimelineGroups,
   buildTimelineLifeContext,
-  buildTimelineVisibility,
   createTimelineSearch,
 } from "./timeline-model.js";
 
@@ -24,7 +26,6 @@ export default function useTimelineModel({
   showPersonal,
   searchText,
   closedStages,
-  earlyHistoryOpen = true,
 }) {
   return useMemo(() => {
     const search = createTimelineSearch(searchText);
@@ -62,11 +63,13 @@ export default function useTimelineModel({
       birth: projectionBirth,
     });
 
-    const visibility = buildTimelineVisibility({
+    const visibility = buildFixedTimelineVisibility({
       groups,
+      birthConfigured,
+      life,
+      adultPeriods: usableAdultPeriods,
       searchText,
       closedStages,
-      earlyHistoryOpen,
     });
 
     const controlTargets =
@@ -75,9 +78,14 @@ export default function useTimelineModel({
       });
 
     return {
+      frames: visibility.frames,
       groups: visibility.groups,
+      filtered: visibility.filtered,
+      controlTargets: {
+        ...controlTargets,
+        allStageKeys: visibility.allStageKeys,
+      },
       visibleItems: visibility.visibleItems,
-      controlTargets,
       gradeLabel:
         birthConfigured
           ? life.gradeLabel
@@ -112,6 +120,5 @@ export default function useTimelineModel({
     showPersonal,
     searchText,
     closedStages,
-    earlyHistoryOpen,
   ]);
 }

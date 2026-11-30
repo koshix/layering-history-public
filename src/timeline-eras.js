@@ -1,5 +1,35 @@
 export const BACKGROUND_ERAS = [
   {
+    key: "regional-civilizations",
+    from: 1001,
+    to: 1095,
+    label: "宗教・王権と地域文明の発展",
+  },
+  {
+    key: "crusades-urban-exchange",
+    from: 1096,
+    to: 1205,
+    label: "十字軍・都市の成長と知識交流",
+  },
+  {
+    key: "mongol-eurasian-exchange",
+    from: 1206,
+    to: 1346,
+    label: "モンゴル帝国とユーラシアの広域交流",
+  },
+  {
+    key: "plague-renaissance",
+    from: 1347,
+    to: 1452,
+    label: "疫病・社会変動とルネサンス",
+  },
+  {
+    key: "printing-maritime-expansion",
+    from: 1453,
+    to: 1500,
+    label: "印刷革命・海洋進出と世界秩序の転換",
+  },
+  {
     key: "early-modern-world",
     from: 1501,
     to: 1581,
@@ -197,4 +227,26 @@ export const HALF_CENTURY_MARKERS = [
 export const halfCenturyMarkerOf = (year) =>
   HALF_CENTURY_MARKERS.find(
     (period) => year >= period.from && year <= period.to
+  ) ?? null;
+
+// 歴史期間枠は個人史・絞り込み結果から独立させる。
+export const FIXED_PERIOD_FRAMES = [
+  { key: "frame-early", label: "11〜19世紀", from: 1001, to: 1900 },
+  { key: "frame-20-first", label: "20世紀前半", from: 1901, to: 1950 },
+  { key: "frame-20-second", label: "20世紀後半", from: 1951, to: 2000 },
+  { key: "frame-21-first", label: "21世紀前半", from: 2001, to: 2050 },
+  { key: "frame-21-second", label: "21世紀後半", from: 2051, to: 2100 },
+  { key: "frame-22-onward", label: "22世紀〜", from: 2101, to: Infinity },
+];
+
+export const DEFAULT_OPEN_PERIOD_FRAME = "frame-21-first";
+
+export const defaultClosedPeriodFrames = () =>
+  FIXED_PERIOD_FRAMES
+    .filter((frame) => frame.key !== DEFAULT_OPEN_PERIOD_FRAME)
+    .map((frame) => frame.key);
+
+export const fixedPeriodFrameOf = (year) =>
+  FIXED_PERIOD_FRAMES.find(
+    (frame) => year >= frame.from && year <= frame.to
   ) ?? null;

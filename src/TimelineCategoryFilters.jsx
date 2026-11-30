@@ -74,13 +74,13 @@ export default function TimelineCategoryFilters({
                 aria-pressed={sfOnly}
                 aria-label={
                   sfOnly
-                    ? "SF作品のみ表示を解除"
-                    : "SF作品のみ表示"
+                    ? "作品分野のSF限定を解除"
+                    : "作品分野をSFに限定"
                 }
                 title={
                   sfOnly
-                    ? "SF作品のみ表示中"
-                    : "SF作品だけに絞る"
+                    ? "作品分野をSFに限定中。他分野は維持します"
+                    : "作品分野をSFに限定する。他分野は維持します"
                 }
                 className="timeline-category-split-button timeline-category-split-button--sf"
               >

@@ -61,11 +61,11 @@ npm run build
 
 `public/events.tsv` が公開イベントの正本です。
 
-公開イベントと個人史は共通の**13列TSV**形式です。公開イベントの正本は `public/events.tsv` であり、列順は `src/event-schema.js` の `EVENT_TSV_HEADER` が正本です。編集時はタブ区切りUTF-8の形式を維持してください。
+公開イベントは**14列TSV**、個人史は**13列TSV**です。公開イベントの末尾には `wiki_query` を置きます。列順は `src/event-schema.js` の `PUBLIC_EVENT_TSV_HEADER` と `PERSONAL_EVENT_TSV_HEADER` を正本とします。編集時はタブ区切りUTF-8の形式を維持してください。
 
 公開年表の大分野は `society`、`science`、`education`、`computer`、`culture`、`work` の6種です。`cats` は所属分野（複数可）、`primary` は主分野（1種）、`subs` は内容上の副分類です。`sf` は主分野には使わないSF補助カテゴリです。
 
-`subs` の実タグは25種類、画面の横断フィルターは22種類です。「動乱」は `war` または `revolution`、「生活」は `life`、「意匠」は `design` または `architecture`、「映像」は `visual` または `game` に一致します。`architecture` と `game` は独立した実タグです。**`unrest` と `lifestyle` は画面専用キーであり、TSVの `subs` に記入しないでください。**
+`subs` の実タグは33種類、画面の横断フィルターは22種類です。「思想」は `thought`・`religion`、「人権」は `rights`・`labor`・`gender`、「動乱」は `war`・`revolution`、「経済」は `economy`・`colonialism`、「意匠」は `design`・`architecture`、「映像」は `visual`・`game`、「産業」は `industry`・`energy`・`transport`、「生活」は `life`・`food`・`sport` にそれぞれOR条件で一致します。`architecture` と `game` は独立した実タグです。**`unrest` と `lifestyle` は画面専用キーであり、TSVの `subs` に記入しないでください。**
 
 日付、重要度、重複、出典、タグの選び方などの編集規約は同梱の `DATA-GUIDE.md`、キーとフィルターの実装は `src/event-schema.js` を参照してください。公開TSVの変更は元の公式サイトに自動反映されません。
 
@@ -114,7 +114,7 @@ src/                        Reactアプリ本体
 public/events.tsv           公開年表
 public/config.json          表示設定
 public/icons.svg            SVGアイコン
-src/event-schema.js         13列スキーマ・副分類語彙・表示フィルター
+src/event-schema.js         公開14列・個人史13列スキーマ・副分類語彙・表示フィルター
 examples/config.json        公開・スターター用の汎用設定
 release-manifest.json       安定版のversion・tag・公開件数
 examples/personal-events-template.tsv 個人史の空テンプレート
@@ -139,7 +139,7 @@ THIRD-PARTY-NOTICES.md      原作品・第三者ソフトウェア表示
 
 https://github.com/matsuo-koya/sf-tech-lifeline
 
-本派生版では、公開データと個人データのTSV化、ランタイム設定、個人領域の分離、重要度表示、25副分類タグと22横断フィルター、共通年表の利用者別カスタマイズ、SVG sprite、相対パスビルド、テーマ機能などを追加・変更しています。
+本派生版では、公開データと個人データのTSV化、ランタイム設定、個人領域の分離、重要度表示、33副分類タグと22横断フィルター、共通年表の利用者別カスタマイズ、SVG sprite、相対パスビルド、テーマ機能などを追加・変更しています。
 
 ## ライセンス
 
@@ -150,3 +150,19 @@ MIT Licenseです。
 
 詳細は `LICENSE` を参照してください。
 React、React DOM、Viteなどの第三者ソフトウェアと元プロジェクトの帰属表示は `THIRD-PARTY-NOTICES.md` に記載しています。
+
+
+## 年表の表示と操作
+
+- 11〜19世紀、20世紀前半・後半、21世紀前半・後半、
+  22世紀〜の固定6期間枠で表示する。
+- 初期状態と条件リセット時は21世紀前半のみ展開する。
+- 重要度は全て表示・標準以上・重要のみから選択する。
+- 生年設定に応じて人生段階を重ねて表示する。
+- 成人期を任意に分割でき、0件の人生段階枠も表示する。
+- 21世紀前半では現在年の翌年以降を未到期とする。
+- 2051年以降には人生段階枠を設けない。
+- 表示件数は実際に展開されているイベント数を示す。
+- 表示項目のDLは対象件数とダウンロード開始を通知する。
+- SF限定は作品分野に適用し、他分野の設定を維持する。
+- スマートフォンでは主要操作ボタンを折り返して表示する。

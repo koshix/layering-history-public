@@ -94,6 +94,7 @@ export default function TimelinePublicEventRow({
         color={CAT[event.primary].bg}
       />
       <span
+        className="timeline-event-title"
         style={{
           fontSize: 14,
           lineHeight: 1.55,
