@@ -7,6 +7,7 @@ export default function AppFooter({
   accessStatsUrl,
   personalEventsSource,
   lifeSettingsSource,
+  administratorUiVisible = false,
   administratorDataStatus,
   authenticateAndLoadAdministratorData,
   clearAdministratorBrowserData,
@@ -82,131 +83,133 @@ export default function AppFooter({
           </div>
         )}
 
-      <details
-        style={{
-          marginTop: 10,
-          paddingTop: 10,
-          borderTop: "1px solid #eceef1",
-          fontSize: 11,
-          color: "#8a8f98",
-        }}
-      >
-        <summary
+      {administratorUiVisible && (
+        <details
           style={{
-            cursor: "pointer",
-            userSelect: "none",
-            padding: "4px 0",
+            marginTop: 10,
+            paddingTop: 10,
+            borderTop: "1px solid #eceef1",
+            fontSize: 11,
+            color: "#8a8f98",
           }}
         >
-          管理者向け
-        </summary>
-
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            gap: 10,
-            marginTop: 6,
-          }}
-        >
-          <button
-            type="button"
-            onClick={
-              authenticateAndLoadAdministratorData
-            }
+          <summary
             style={{
-              ...miniBtn,
-              ...(personalEventsSource === "server" &&
-              lifeSettingsSource === "server"
-                ? {
-                    background: "#fff1dc",
-                    border: "1px solid #d79a43",
-                    color: "#8a5208",
-                    fontWeight: 800,
-                  }
-                : {}),
+              cursor: "pointer",
+              userSelect: "none",
+              padding: "4px 0",
             }}
           >
-            管理者データ読込
-          </button>
+            管理者向け
+          </summary>
 
-          <button
-            type="button"
-            onClick={
-              clearAdministratorBrowserData
-            }
+          <div
             style={{
-              ...miniBtn,
-              background: "#fff3f3",
-              border: "1px solid #e4bcbc",
-              color: "#8a4f4f",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: 10,
+              marginTop: 6,
             }}
           >
-            管理者データをブラウザから消去
-          </button>
+            <button
+              type="button"
+              onClick={
+                authenticateAndLoadAdministratorData
+              }
+              style={{
+                ...miniBtn,
+                ...(personalEventsSource === "server" &&
+                lifeSettingsSource === "server"
+                  ? {
+                      background: "#fff1dc",
+                      border: "1px solid #d79a43",
+                      color: "#8a5208",
+                      fontWeight: 800,
+                    }
+                  : {}),
+              }}
+            >
+              管理者データ読込
+            </button>
 
-          {personalEventsSource === "server" &&
-            lifeSettingsSource === "server" && (
+            <button
+              type="button"
+              onClick={
+                clearAdministratorBrowserData
+              }
+              style={{
+                ...miniBtn,
+                background: "#fff3f3",
+                border: "1px solid #e4bcbc",
+                color: "#8a4f4f",
+              }}
+            >
+              管理者データをブラウザから消去
+            </button>
+
+            {personalEventsSource === "server" &&
+              lifeSettingsSource === "server" && (
+                <span
+                  style={{
+                    fontSize: 11,
+                    color: "#7c551d",
+                    fontWeight: 700,
+                  }}
+                >
+                  管理者データ：ブラウザ保存済み
+                </span>
+              )}
+
+            {administratorDataStatus && (
               <span
                 style={{
                   fontSize: 11,
-                  color: "#7c551d",
-                  fontWeight: 700,
+                  color: "#9b4a3c",
                 }}
               >
-                管理者データ：ブラウザ保存済み
+                {administratorDataStatus}
               </span>
             )}
 
-          {administratorDataStatus && (
-            <span
-              style={{
-                fontSize: 11,
-                color: "#9b4a3c",
-              }}
-            >
-              {administratorDataStatus}
-            </span>
-          )}
+            {!publicDistributionEnabled &&
+            personalEventsSource === "server" &&
+            downloadUrl && (
+              <a
+                href={downloadUrl}
+                download="layering-history-starter.zip"
+                style={{ color: "#59616c" }}
+              >
+                ダウンロード版
+              </a>
+            )}
 
-          {!publicDistributionEnabled &&
-          personalEventsSource === "server" &&
-          downloadUrl && (
-            <a
-              href={downloadUrl}
-              download="layering-history-starter.zip"
-              style={{ color: "#59616c" }}
-            >
-              ダウンロード版
-            </a>
-          )}
+            {!publicDistributionEnabled &&
+            personalEventsSource === "server" &&
+            publicSourceUrl && (
+              <a
+                href={publicSourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                style={{ color: "#59616c" }}
+              >
+                公開用ソース
+              </a>
+            )}
 
-          {!publicDistributionEnabled &&
-          personalEventsSource === "server" &&
-          publicSourceUrl && (
-            <a
-              href={publicSourceUrl}
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: "#59616c" }}
-            >
-              公開用ソース
-            </a>
-          )}
-
-          {personalEventsSource === "server" && accessStatsUrl && (
-            <a
-              href={accessStatsUrl}
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: "#59616c" }}
-            >
-              アクセス統計
-            </a>
-          )}
-        </div>
-      </details>
+            {personalEventsSource === "server" && accessStatsUrl && (
+              <a
+                href={accessStatsUrl}
+                target="_blank"
+                rel="noreferrer"
+                style={{ color: "#59616c" }}
+              >
+                アクセス統計
+              </a>
+            )}
+          </div>
+        </details>
+      )}
 
       <div
         style={{

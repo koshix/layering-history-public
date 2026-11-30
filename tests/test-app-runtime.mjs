@@ -190,3 +190,32 @@ assert.equal(
 console.log(
   "OK: shared app runtime initialization"
 );
+
+
+// Administrator UI is opt-in, not authentication.
+for (const [config, search, expected] of [
+  [{ adminEnabled: true }, "?admin=1", true],
+  [{ adminEnabled: true }, "", false],
+  [{ adminEnabled: true }, "?admin=0", false],
+  [{ adminEnabled: true }, "?admin=true", false],
+  [{ adminEnabled: false }, "?admin=1", false],
+  [{}, "?admin=1", false],
+  [{ adminEnabled: "true" }, "?admin=1", false],
+]) {
+  assert.equal(
+    createAppRuntimeState({
+      config,
+      location: { search },
+    }).administratorUiVisible,
+    expected
+  );
+}
+
+assert.equal(
+  createAppRuntimeState({
+    config: { adminEnabled: true },
+  }).administratorUiVisible,
+  false
+);
+
+console.log("OK: administrator UI visibility");

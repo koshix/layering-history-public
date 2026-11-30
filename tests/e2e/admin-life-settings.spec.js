@@ -81,7 +81,20 @@ window.close();
       })
   );
 
-  await page.goto("/");
+  await page.route("**/config.json", async (route) => {
+    const response = await route.fetch();
+    const config = await response.json();
+
+    await route.fulfill({
+      response,
+      json: {
+        ...config,
+        adminEnabled: true,
+      },
+    });
+  });
+
+  await page.goto("/?admin=1");
 
   await expect(
     page.getByRole("heading", {
@@ -169,6 +182,31 @@ window.close();
   await expect(settingsAfterReload).toContainText(
     "1988年4月生まれ"
   );
+
+  await page.goto("/");
+
+  await expect(
+    page.locator("footer summary").filter({
+      hasText: "管理者向け",
+    })
+  ).toHaveCount(0);
+
+  if (
+    (await personalToggle.getAttribute("aria-expanded"))
+    !== "true"
+  ) {
+    await personalToggle.click();
+  }
+
+  await expect(personal).toContainText(
+    "管理者データ（1件）"
+  );
+
+  await page.goto("/?admin=1");
+
+  await expect(
+    page.locator("#timeline-settings")
+  ).toContainText("1988年4月生まれ");
 
   const threadPagePromise =
     context.waitForEvent("page");
@@ -455,4 +493,86 @@ window.close();
   expect(exported).toContain(
     "adult\t2016\t\t\t\tE2E架空成人期\t"
   );
+});
+
+
+test("administrator UI requires config and explicit URL opt-in", async ({
+  page,
+}) => {
+  let enabled;
+
+  await page.route("**/config.json", async (route) => {
+    const response = await route.fetch();
+    const config = await response.json();
+
+    if (enabled === undefined) {
+      delete config.adminEnabled;
+    } else {
+      config.adminEnabled = enabled;
+    }
+
+    await route.fulfill({
+      response,
+      json: config,
+    });
+  });
+
+  const cases = [
+    [true, "/", false],
+    [true, "/?admin=0", false],
+    [true, "/?admin=1", true],
+    [false, "/?admin=1", false],
+    [undefined, "/?admin=1", false],
+    ["true", "/?admin=1", false],
+  ];
+
+  for (const [value, url, visible] of cases) {
+    enabled = value;
+
+    await page.goto(url);
+
+    const footer = page.locator("footer");
+
+    await expect(footer).toBeVisible();
+
+    const admin = footer.locator("summary").filter({
+      hasText: "管理者向け",
+    });
+
+    await expect(admin).toHaveCount(
+      visible ? 1 : 0
+    );
+
+    if (visible) {
+      await admin.click();
+
+      await expect(
+        footer.getByRole("button", {
+          name: "管理者データ読込",
+          exact: true,
+        })
+      ).toBeVisible();
+    } else {
+      await expect(
+        footer.getByText(
+          "管理者データ読込",
+          { exact: true }
+        )
+      ).toHaveCount(0);
+
+      await expect(
+        footer.getByText(
+          "管理者データをブラウザから消去",
+          { exact: true }
+        )
+      ).toHaveCount(0);
+    }
+
+    await expect(
+      footer.getByRole("link", {
+        name: "MIT License",
+        exact: true,
+      })
+    ).toBeVisible();
+  }
 });

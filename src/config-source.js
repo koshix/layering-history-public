@@ -9,6 +9,7 @@ const BUILTIN_CONFIG = {
   downloadUrl: "",
   publicSourceUrl: "",
   publicDistributionEnabled: false,
+  adminEnabled: false,
   accessStats: {
     endpoint: "",
     pageUrl: "",
@@ -76,6 +77,8 @@ function normalizeConfig(raw) {
 
     publicDistributionEnabled:
       raw?.publicDistributionEnabled === true,
+
+    adminEnabled: raw?.adminEnabled === true,
 
     accessStats: {
       endpoint:

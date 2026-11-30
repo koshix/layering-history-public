@@ -10,6 +10,7 @@
   "downloadUrl": "",
   "publicSourceUrl": "",
   "publicDistributionEnabled": false,
+  "adminEnabled": false,
   "accessStats": {
     "endpoint": "",
     "pageUrl": ""

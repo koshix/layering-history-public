@@ -39,6 +39,7 @@ import TimelineViewControls from "./TimelineViewControls";
 
 const {
   config: CONFIG,
+  administratorUiVisible: ADMINISTRATOR_UI_VISIBLE,
   saved: SAVED,
   initialBirth: INITIAL_BIRTH,
   initialMonth: INITIAL_MONTH,
@@ -626,6 +627,7 @@ export default function App({
         )}
 
         <AppFooter
+          administratorUiVisible={ADMINISTRATOR_UI_VISIBLE}
           appVersion={APP_VERSION}
           appUpdatedDate={APP_UPDATED_DATE}
           publicDistributionEnabled={PUBLIC_DISTRIBUTION_ENABLED}

@@ -67,6 +67,10 @@ export function createAppRuntimeState({
 
   return {
     config,
+    administratorUiVisible:
+      config?.adminEnabled === true &&
+      new URLSearchParams(location?.search ?? "")
+        .get("admin") === "1",
     events,
     saved: savedSettings,
     initialBirth,
