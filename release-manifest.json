@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "6.6.0",
-  "stableTag": "v6.6.0",
-  "releaseDate": "2026-11-30",
-  "publicEvents": 2240
+  "version": "6.7.0",
+  "stableTag": "v6.7.0",
+  "releaseDate": "2026-12-01",
+  "publicEvents": 2280
 }

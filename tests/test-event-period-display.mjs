@@ -107,7 +107,7 @@ const events = parsePublicEventsTsv(
   )
 );
 
-assert.equal(events.length, 2240);
+assert.equal(events.length, 2280);
 
 let periods = 0;
 let sameYearPeriods = 0;
@@ -146,11 +146,11 @@ for (const event of events) {
   }
 }
 
-assert.equal(periods, 443);
-assert.equal(sameYearPeriods, 57);
-assert.equal(crossYearPeriods, 386);
+assert.equal(periods, 461);
+assert.equal(sameYearPeriods, 62);
+assert.equal(crossYearPeriods, 399);
 
-console.log("OK: 2240件の日付表示");
-console.log("OK: 443期間イベント");
-console.log("OK: 同一年57件・複数年386件");
+console.log("OK: 2280件の日付表示");
+console.log("OK: 461期間イベント");
+console.log("OK: 同一年62件・複数年399件");
 console.log("OK: 日付精度・人生段階の互換性");
