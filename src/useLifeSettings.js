@@ -216,7 +216,7 @@ export default function useLifeSettings({
 
       downloadBlob(
         blob,
-        "koshix-timeline-life-settings.tsv"
+        "layering-history-life-settings.tsv"
       );
 
       setLifeSettingsStatus(

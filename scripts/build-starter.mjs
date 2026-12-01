@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { build } from "vite";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -17,9 +18,17 @@ const requiredSourceFiles = [
   "dist/events.tsv",
   "dist/icons.svg",
   "dist/favicon.svg",
+  "dist/LICENSE.txt",
     "examples/config.json",
   "examples/personal-events-template.tsv",
   "examples/STARTER-README.md",
+  "examples/htaccess-compression.txt",
+  "examples/validate.html",
+  "examples/admin/life-settings-template.tsv",
+  "examples/admin/htaccess-auth.txt",
+  "server/personal-auth/auth.html",
+  "server/personal-auth/auth.js",
+  "src/starter-validator.js",
   "DATA-GUIDE.md",
   "LICENSE",
   "THIRD-PARTY-NOTICES.md",
@@ -128,7 +137,6 @@ fs.copyFileSync(
 
 for (const fileName of [
   "DATA-GUIDE.md",
-  "LICENSE",
   "THIRD-PARTY-NOTICES.md",
 ]) {
   fs.copyFileSync(
@@ -136,6 +144,49 @@ for (const fileName of [
     path.join(stageDir, fileName)
   );
 }
+
+fs.copyFileSync(
+  path.join(projectRoot, "examples/htaccess-compression.txt"),
+  path.join(stageDir, "examples/htaccess-compression.txt")
+);
+
+const adminDir = path.join(stageDir, "examples/admin");
+fs.mkdirSync(adminDir, { recursive: true });
+
+for (const source of [
+  "examples/admin/life-settings-template.tsv",
+  "examples/admin/htaccess-auth.txt",
+  "server/personal-auth/auth.html",
+  "server/personal-auth/auth.js",
+]) {
+  fs.copyFileSync(
+    path.join(projectRoot, source),
+    path.join(adminDir, path.basename(source))
+  );
+}
+
+const toolsDir = path.join(stageDir, "tools");
+fs.mkdirSync(toolsDir, { recursive: true });
+
+await build({
+  configFile: false,
+  publicDir: false,
+  build: {
+    outDir: toolsDir,
+    emptyOutDir: false,
+    lib: {
+      entry: path.join(projectRoot, "src/starter-validator.js"),
+      name: "LayeringHistoryValidator",
+      formats: ["iife"],
+      fileName: () => "validate.js",
+    },
+  },
+});
+
+fs.copyFileSync(
+  path.join(projectRoot, "examples/validate.html"),
+  path.join(toolsDir, "validate.html")
+);
 
 const privateTemplate = fs.readFileSync(
   path.join(projectRoot, "examples/personal-events-template.tsv")

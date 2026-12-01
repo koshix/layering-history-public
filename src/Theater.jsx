@@ -9,6 +9,7 @@ import Icon from "./Icon";
 import { CAT, catKey } from "./categories";
 import { eventId } from "./event-links";
 import ShareBar from "./ShareBar";
+import useVisibleEventsExport from "./useVisibleEventsExport.js";
 
 export default function Theater({
   thread,
@@ -58,8 +59,20 @@ export default function Theater({
     return () => window.removeEventListener("keydown", onKey);
   }, [idx, onClose]);
 
-  const birthConfigured =
-    validYear(birth) != null;
+  const birthYear = validYear(birth);
+  const birthConfigured = birthYear != null;
+
+  const { downloadStatus, exportVisibleEventsTsv } =
+    useVisibleEventsExport({
+      visibleItems: evs.map((event) => ({
+        ...event,
+        age: birthYear == null
+          ? null
+          : eventYear(event) - birthYear,
+      })),
+      gradeLabel,
+      publicFilenamePrefix: "layering-history-theme-public",
+    });
 
   const gradeOf = (ev) =>
     eventYear(ev) < birth
@@ -266,6 +279,21 @@ export default function Theater({
         <span style={{ fontFamily: mono, fontSize: 11.5, color: "#8a93a3" }}>
           {idx + 1} / {evs.length}
         </span>
+        <button
+          type="button"
+          onClick={() => exportVisibleEventsTsv("public")}
+          style={ctlBtn()}
+        >
+          表示項目のＤＬ
+        </button>
+        {downloadStatus && (
+          <span role="status" style={{
+            flexBasis: "100%", textAlign: "center",
+            fontSize: 11, color: "#59616c",
+          }}>
+            {downloadStatus}
+          </span>
+        )}
         <ShareBar
           compact
           text={threadShareText}

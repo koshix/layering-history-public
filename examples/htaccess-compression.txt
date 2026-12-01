@@ -1,0 +1,16 @@
+# Optional Apache settings.
+# Merge with existing .htaccess; do not overwrite.
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json text/tab-separated-values text/plain image/svg+xml
+</IfModule>
+
+AddDefaultCharset UTF-8
+
+<IfModule mod_mime.c>
+    AddCharset UTF-8 .tsv .js .css
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>

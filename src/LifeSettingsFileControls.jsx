@@ -97,7 +97,7 @@ export default function LifeSettingsFileControls({
             color: "#8a8f98",
           }}
         >
-          koshix-timeline-life-settings.tsv
+          layering-history-life-settings.tsv
         </span>
       </div>
 

@@ -159,7 +159,7 @@ export default function usePersonalEvents({
       );
       downloadBlob(
         blob,
-        "koshix-timeline-personal-history.tsv"
+        "layering-history-personal-history.tsv"
       );
 
       setPersonalFileStatus(

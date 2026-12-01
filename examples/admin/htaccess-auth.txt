@@ -1,0 +1,5 @@
+# Example only. Configure for your HTTPS server.
+AuthType Basic
+AuthName "Personal Timeline"
+AuthUserFile /absolute/path/outside/webroot/.htpasswd
+Require valid-user

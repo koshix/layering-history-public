@@ -1,0 +1,9 @@
+section	start	end	years	type	label	value
+profile					format	koshix-timeline-life-settings
+profile					version	3
+profile					birth_year	1980
+profile					birth_month	4
+education	1996		3	highSchool	高校	
+education	1999		4	university	大学	
+adult	2003	2020			成人期A	
+adult	2021				成人期B	

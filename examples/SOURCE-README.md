@@ -92,6 +92,24 @@ cp examples/personal-events-template.tsv private-data/personal-events.tsv
 実個人史を置く `private-data/` はproduction buildの入力には含まれません。
 サーバーへ配置する場合も、公開ファイルとは別に管理してください。
 
+### 管理者機能（任意）
+
+汎用設定のadminEnabledはfalseです。
+管理者機能が不要なら変更しないでください。
+
+認証用ファイルの正本はserver/personal-auth/、
+設定例と架空の人生設定はexamples/admin/にあります。
+
+npm run build:starterでスターターZIPを生成すると、
+これらのファイルと詳細な設置手順が同梱されます。
+
+HTTPS環境でpersonal/全体の認証保護を確立してから、
+管理者機能を有効化してください。
+adminEnabledやURLの?admin=1は認証機能ではありません。
+
+読み込んだ管理者データはブラウザにも保存されます。
+共用端末での利用には注意してください。
+
 ## 主なコマンド
 
 ```bash
@@ -118,6 +136,11 @@ src/event-schema.js         公開14列・個人史13列スキーマ・副分類
 examples/config.json        公開・スターター用の汎用設定
 release-manifest.json       安定版のversion・tag・公開件数
 examples/personal-events-template.tsv 個人史の空テンプレート
+examples/htaccess-compression.txt 圧縮配信設定例
+examples/validate.html      公開TSV検証画面
+src/starter-validator.js    公開TSV検証処理
+examples/admin/             管理者用設定サンプル
+server/personal-auth/        認証用HTML・JavaScript
 scripts/                    検査・build・配布用スクリプト
 DATA-GUIDE.md               イベント登録・編集規約
 LICENSE                     ライセンス
@@ -164,5 +187,12 @@ React、React DOM、Viteなどの第三者ソフトウェアと元プロジェ�
 - 2051年以降には人生段階枠を設けない。
 - 表示件数は実際に展開されているイベント数を示す。
 - 表示項目のDLは対象件数とダウンロード開始を通知する。
+- 固定テーマ・動的テーマでも表示項目のDLが可能。
+- テーマ内の全項目を表示順に16列TSVとして出力する。
+- 表示項目DLはUTF-16LE（BOM付き）のtxtファイル。
+- ダウンロードファイル名はlayering-history-で始まる。
+- 人生設定TSVを管理者用サーバーへ配置する場合は、
+  従来のkoshix-timeline-life-settings.tsvに改名する。
+  保存形式と既存ファイルの読込互換性は維持する。
 - SF限定は作品分野に適用し、他分野の設定を維持する。
 - スマートフォンでは主要操作ボタンを折り返して表示する。

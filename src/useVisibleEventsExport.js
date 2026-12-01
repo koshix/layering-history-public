@@ -44,6 +44,7 @@ function downloadUtf16Tsv(filename, header, rows) {
 export default function useVisibleEventsExport({
   visibleItems,
   gradeLabel,
+  publicFilenamePrefix = "layering-history-visible-public",
 }) {
   const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
 
@@ -90,7 +91,7 @@ export default function useVisibleEventsExport({
       );
 
       downloadUtf16Tsv(
-        `koshix-timeline-visible-public-${stamp}.txt`,
+        `${publicFilenamePrefix}-${stamp}.txt`,
         header,
         rows
       );
@@ -108,7 +109,7 @@ export default function useVisibleEventsExport({
       );
 
       downloadUtf16Tsv(
-        `koshix-timeline-visible-personal-${stamp}.txt`,
+        `layering-history-visible-personal-${stamp}.txt`,
         header,
         rows
       );

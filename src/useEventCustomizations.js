@@ -261,7 +261,7 @@ export default function useEventCustomizations({
 
       downloadBlob(
         blob,
-        "koshix-timeline-customizations.tsv"
+        "layering-history-customizations.tsv"
       );
 
       const {

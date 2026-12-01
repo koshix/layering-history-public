@@ -1,5 +1,8 @@
 import { buildWikipediaQuery } from "./event-reference-query.js";
-import { parseEventSourceItem } from "./event-schema.js";
+import {
+  parseEventSourceItem,
+  isExternalEventSource,
+} from "./event-schema.js";
 
 export default function EventReferenceLinks({
   wikiQuery,
@@ -79,7 +82,7 @@ export default function EventReferenceLinks({
               target: rawTarget,
               label: rawLabel,
             } = parseEventSourceItem(item);
-            const external = rawTarget.startsWith("http");
+            const external = isExternalEventSource(rawTarget);
             const english = rawTarget.startsWith("en:");
             const article = english
               ? rawTarget.slice(3)

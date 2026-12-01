@@ -406,6 +406,11 @@ function isEndDateDefinitelyBeforeStart(
   return end < start;
 }
 
+export function isExternalEventSource(target) {
+  return target.startsWith("https://") ||
+    target.startsWith("http://");
+}
+
 export function parseEventSourceItem(value) {
   const item =
     String(value ?? "").trim();
@@ -433,9 +438,7 @@ export function parseEventSourceItem(value) {
     );
   }
 
-  const external =
-    target.startsWith("https://") ||
-    target.startsWith("http://");
+  const external = isExternalEventSource(target);
 
   const englishWikipedia =
     target.startsWith("en:");
